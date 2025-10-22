@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Memories - A Special Gift</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #1a253b; /* Dark background */
+            color: #F9FAFB;
+            overflow: hidden;
+        }
+        .screen {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            opacity: 0;
+            transition: opacity 0.7s ease-in-out;
+            background: radial-gradient(circle, rgba(31,41,55,1) 0%, rgba(17,24,39,1) 100%);
+        }
+        .screen.active {
+            display: flex;
+            opacity: 1;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .btn-primary {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 700;
+            background: linear-gradient(90deg, #F59E0B, #EF4444);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+        }
+        .btn-answer {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        .btn-answer:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #F59E0B;
+            transform: scale(1.05);
+        }
+        .drop-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .drop-zone.dragover {
+            border-color: #F59E0B;
+            background: rgba(245, 158, 11, 0.1);
+        }
+        .footer {
+            position: absolute;
+            bottom: 1rem;
+            width: 100%;
+            text-align: center;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.4);
+            pointer-events: none; /* Make footer non-interactive */
+        }
+    </style>
+</head>
+<body class="overflow-hidden">
+
+    <!-- Screen 1: Welcome -->
+    <div id="welcome-screen" class="screen active flex-col justify-center items-center text-center p-8">
+        <div class="glass-card p-8 md:p-12 max-w-2xl w-full">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4" style="font-family: 'Exo 2', sans-serif;">A Special Gift</h1>
+            <p class="text-lg text-gray-300 mb-8">Just a little something to celebrate our bond. Answer a few fun questions to unlock a surprise!</p>
+            <button onclick="startQuiz()" class="btn-primary text-white text-xl py-3 px-10 rounded-full">Let's Start!</button>
+        </div>
+        <div class="footer">A special gift from Galaxy Ti ✨️</div>
+    </div>
+
+    <!-- Screen 2: Quiz -->
+    <div id="quiz-screen" class="screen flex-col justify-center items-center text-center p-8">
+        <div class="glass-card p-8 md:p-12 max-w-2xl w-full">
+            <div id="quiz-content">
+                <!-- Quiz questions will be injected here by JavaScript -->
+            </div>
+        </div>
+        <div class="footer">Created with Galaxy Ti ✨️</div>
+    </div>
+    
+    <!-- Screen 3: Disclaimer (NEW) -->
+    <div id="disclaimer-screen" class="screen flex-col justify-center items-center text-center p-8">
+        <div class="glass-card p-8 md:p-12 max-w-2xl w-full">
+             <h2 class="text-3xl font-bold mb-6 flex items-center justify-center gap-3" style="font-family: 'Exo 2', sans-serif;">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                Your Privacy is Our Priority
+            </h2>
+            <div class="text-left text-gray-300 space-y-4 mb-8">
+                <p>Before you continue, please know that this experience is designed to be completely private and secure:</p>
+                <ul class="list-none space-y-3">
+                    <li class="flex items-start gap-3"><span class="text-green-400 mt-1">✔</span><span><strong>Processed Locally:</strong> Your photos never leave your device. All the magic happens directly in your browser.</span></li>
+                    <li class="flex items-start gap-3"><span class="text-green-400 mt-1">✔</span><span><strong>No Data Storage:</strong> We do not save, store, or see your photos. They vanish when you close this browser tab.</span></li>
+                    <li class="flex items-start gap-3"><span class="text-green-400 mt-1">✔</span><span><strong>Minimum 6 Photos:</strong> To create the best visual experience, please select at least six of your favorite memories.</span></li>
+                </ul>
+                <p class="text-center text-gray-400 text-sm pt-4">This is a special gift for you to enjoy. No data is collected.</p>
+            </div>
+            <button onclick="showUpload()" class="btn-primary text-white text-xl py-3 px-10 rounded-full">I Understand, Let's Go!</button>
+        </div>
+        <div class="footer">A special gift from Galaxy Ti ✨️</div>
+    </div>
+
+
+    <!-- Screen 4: Upload -->
+    <div id="upload-screen" class="screen flex-col justify-center items-center p-4 md:p-8">
+        <div class="glass-card p-6 md:p-8 max-w-3xl w-full text-center flex flex-col h-full md:h-auto max-h-[90vh]">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2" style="font-family: 'Exo 2', sans-serif;">Upload Your Memories</h1>
+            <p class="text-gray-300 mb-4 text-sm">Your photos are safe! They are processed in your browser and are never uploaded to a server.</p>
+            
+            <div id="drop-zone" class="drop-zone rounded-lg p-6 flex-grow flex flex-col justify-center items-center cursor-pointer" onclick="document.getElementById('file-input').click();">
+                <svg class="w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                <p class="text-gray-300">Drag & Drop Photos Here</p>
+                <p class="text-xs text-gray-500">or click to select files</p>
+                <input type="file" id="file-input" multiple accept="image/*" class="hidden">
+            </div>
+
+            <div id="preview-container" class="mt-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 overflow-y-auto h-24">
+                <!-- Image previews will be injected here -->
+            </div>
+
+            <button id="create-btn" class="btn-primary text-white text-xl py-3 px-10 rounded-full mt-4 w-full md:w-auto mx-auto disabled:opacity-50 disabled:cursor-not-allowed" disabled onclick="showDisplay()">Create Magic</button>
+            <p id="upload-status" class="text-sm text-amber-400 mt-2 h-4"></p>
+        </div>
+         <div class="footer">Created with Galaxy Ti ✨️</div>
+    </div>
+
+    <!-- Screen 5: Display -->
+    <div id="display-screen" class="screen flex-col justify-center items-center text-center">
+        <canvas id="sphere-canvas"></canvas>
+        <div class="absolute top-4 left-4">
+             <button onclick="startOver()" class="bg-white/10 backdrop-blur-sm text-white py-2 px-4 rounded-lg hover:bg-white/20 transition-all">Start Over</button>
+        </div>
+        <div class="footer">Created with Galaxy Ti ✨️</div>
+    </div>
+
+    <script>
+        // --- STATE MANAGEMENT ---
+        let currentScreen = 'welcome-screen';
+        let currentQuestionIndex = 0;
+        const uploadedImages = [];
+        let scene, camera, renderer, points;
+
+        const quizData = [
+            {
+                question: "Who is the funnier one in the pair?",
+                answers: ["Definitely Me", "Okay, it's You", "We're both hilarious", "Depends on the day"]
+            },
+            {
+                question: "What's our most unforgettable shared memory?",
+                answers: ["That crazy trip", "Childhood mischief", "A family celebration", "Too many to count!"]
+            },
+            {
+                question: "Who is more likely to cause trouble?",
+                answers: ["It's You!", "Me, obviously.", "We balance each other", "Let's not answer that..."]
+            },
+            {
+                question: "Ready to see some magic with certain photos?",
+                answers: ["Yes, show me!", "Absolutely!", "I can't wait!", "Let's do this!"]
+            }
+        ];
+
+        // --- NAVIGATION ---
+        function showScreen(screenId) {
+            document.getElementById(currentScreen).classList.remove('active');
+            currentScreen = screenId;
+            document.getElementById(currentScreen).classList.add('active');
+        }
+
+        function startQuiz() {
+            showScreen('quiz-screen');
+            renderQuestion();
+        }
+
+        function showUpload() {
+            showScreen('upload-screen');
+        }
+
+        function startOver() {
+            if (renderer) {
+                renderer.dispose();
+                renderer.forceContextLoss();
+                renderer.domElement = null;
+                renderer = null;
+            }
+            if(scene) scene.clear();
+            
+            uploadedImages.length = 0;
+            currentQuestionIndex = 0;
+            document.getElementById('preview-container').innerHTML = '';
+            document.getElementById('upload-status').textContent = '';
+            document.getElementById('create-btn').disabled = true;
+
+            showScreen('welcome-screen');
+        }
+
+        // --- QUIZ LOGIC ---
+        function renderQuestion() {
+            const quizContent = document.getElementById('quiz-content');
+            if (currentQuestionIndex < quizData.length) {
+                const q = quizData[currentQuestionIndex];
+                let answersHtml = q.answers.map(answer => 
+                    `<button class="btn-answer text-white w-full py-3 px-6 rounded-lg text-lg mb-4" onclick="nextQuestion()">${answer}</button>`
+                ).join('');
+
+                quizContent.innerHTML = `
+                    <h2 class="text-3xl font-bold mb-8">${q.question}</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${answersHtml}
+                    </div>
+                `;
+            } else {
+                 showScreen('disclaimer-screen'); // CHANGE: Go to disclaimer screen
+            }
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            renderQuestion();
+        }
+
+        // --- UPLOAD LOGIC ---
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const previewContainer = document.getElementById('preview-container');
+        const createBtn = document.getElementById('create-btn');
+        const uploadStatus = document.getElementById('upload-status');
+        
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('dragover'); });
+        dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+        fileInput.addEventListener('change', () => { handleFiles(fileInput.files); });
+
+        function handleFiles(files) {
+            for (const file of files) {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        uploadedImages.push(e.target.result);
+                        renderPreview();
+                        updateUploadStatus();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        function renderPreview() {
+            previewContainer.innerHTML = uploadedImages.map(src => 
+                `<img src="${src}" class="w-full h-full object-cover rounded-md">`
+            ).join('');
+        }
+
+        function updateUploadStatus() {
+            const count = uploadedImages.length;
+            if (count < 6) {
+                uploadStatus.textContent = `${count} / 6 photos uploaded.`;
+                createBtn.disabled = true;
+            } else {
+                uploadStatus.textContent = `${count} photos uploaded. Ready!`;
+                createBtn.disabled = false;
+            }
+        }
+
+        // --- THREE.JS DISPLAY LOGIC ---
+        function showDisplay() {
+            showScreen('display-screen');
+            initThreeJS();
+        }
+        
+        function initThreeJS() {
+            const canvas = document.getElementById('sphere-canvas');
+            const container = document.getElementById('display-screen');
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 180;
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            const geometry = new THREE.BufferGeometry();
+            const vertices = [];
+            const textures = uploadedImages.map(img => new THREE.TextureLoader().load(img));
+            const numPoints = 200;
+            const radius = 100;
+            for (let i = 0; i < numPoints; i++) {
+                const phi = Math.acos(-1 + (2 * i) / numPoints);
+                const theta = Math.sqrt(numPoints * Math.PI) * phi;
+                const x = radius * Math.cos(theta) * Math.sin(phi);
+                const y = radius * Math.sin(theta) * Math.sin(phi);
+                const z = radius * Math.cos(phi);
+                vertices.push(x, y, z);
+            }
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            const materials = textures.map(texture => new THREE.PointsMaterial({ size: 30, map: texture, alphaTest: 0.5, transparent: true, sizeAttenuation: true }));
+            points = new THREE.Group();
+            const positions = geometry.attributes.position.array;
+            for(let i=0; i < positions.length; i+=3) {
+                 const material = materials[Math.floor(Math.random() * materials.length)];
+                 const pointGeometry = new THREE.BufferGeometry();
+                 pointGeometry.setAttribute('position', new THREE.Float32BufferAttribute([positions[i], positions[i+1], positions[i+2]], 3));
+                 const point = new THREE.Points(pointGeometry, material);
+                 points.add(point);
+            }
+            scene.add(points);
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+            const onDown = (clientX, clientY) => { isDragging = true; previousMousePosition = { x: clientX, y: clientY }; };
+            const onMove = (clientX, clientY) => {
+                if (!isDragging) return;
+                const deltaMove = { x: clientX - previousMousePosition.x, y: clientY - previousMousePosition.y };
+                points.rotation.y += deltaMove.x * 0.005;
+                points.rotation.x += deltaMove.y * 0.005;
+                previousMousePosition = { x: clientX, y: clientY };
+            };
+            const onUp = () => { isDragging = false; };
+            container.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+            container.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            container.addEventListener('mouseup', onUp);
+            container.addEventListener('mouseleave', onUp);
+            container.addEventListener('touchstart', (e) => onDown(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+            container.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+            container.addEventListener('touchend', onUp);
+            function animate() {
+                if (!renderer) return;
+                requestAnimationFrame(animate);
+                if (!isDragging) { points.rotation.y += 0.001; points.rotation.x += 0.0005; }
+                renderer.render(scene, camera);
+            }
+            animate();
+            window.addEventListener('resize', () => {
+                if (!renderer) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+    </script>
+</body>
+</html>
